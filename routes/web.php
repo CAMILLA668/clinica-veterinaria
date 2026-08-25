@@ -34,6 +34,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
     });
 
     Route::resource('tutors', TutorController::class);
+
+    Route::resource('servicos', ServicoController::class);
    
 });
 

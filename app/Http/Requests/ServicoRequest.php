@@ -12,7 +12,7 @@ class ServicoRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,8 +22,10 @@ class ServicoRequest extends FormRequest
      */
     public function rules(): array
     {
+          $servicoId = $this->route('servico');
         return [
-            //
+          'nome' => ['required', 'string', max:255],
+          'preco' => ['required', 'numeric']
         ];
     }
 }

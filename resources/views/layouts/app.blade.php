@@ -47,6 +47,9 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('races.*') ? 'active' : '' }}" href="{{ route('races.index') }}">Raças</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('certificates.*') ? 'active' : '' }}" href="{{ route('certificates.index') }}">Atestados</a>
+                    </li>
 
 
                     @if(auth()->user()->role === 'admin')

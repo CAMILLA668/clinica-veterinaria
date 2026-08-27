@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Animal;
 
-class atestado extends Model
+class Certificate extends Model
 {
       use HasFactory;
 
@@ -17,7 +20,7 @@ class atestado extends Model
 
     ];
 
-    protected $cast = [
+    protected $casts = [
         'issue_date' => 'date',
     ];
 

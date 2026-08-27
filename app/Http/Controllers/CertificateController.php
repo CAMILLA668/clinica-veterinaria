@@ -3,41 +3,108 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Certificate;
+use App\Http\Requests\CertificateRequest;
+use App\Models\Animal;
+use App\Models\Tutor;
+use App\Models\User;
+use App\Models\Consultation;
+use Illuminate\Support\Facades\Storage;
 
 class CertificateController extends Controller
 {
     public function index(Request $request) {
-        $search = $request-> get('search');
+        $search = $request->get('search');
 
+        $certificates = Certificate::with(['animal.tutor', 'animal.specie', 'veterinarian'])
+        ->when($search, function ($query) use ($search){
+            $query->wherehas('animal', function ($q) use ($search){
+                $q->where('name', 'like', "%{$search}%")
+                ->orWhereHas('tutor', fn($t) => $t->where('name', 'like', "%{$search}%"));
+            })->orWherehas('veterinarian', function ($q) use ($search){
+                $q->where('name', 'like', "%{$search}%");
+            });
+        })
+        ->orderBy('issue_date', 'desc')
+        ->paginate(10)
+        ->withQueryString();
 
+        return view('certificates.index', compact('certificates', 'search'));
     }
 
     public function create() {
 
+         $animals = Animal::with('tutor')->orderBy('name', 'asc')->get();
+         $consultations = Consultation::with('animal')->orderBy('date_time', 'desc')->get();
+         $veterinarians = User::where('role', 'veterinarian')->orderBy('name', 'asc')->get();
+
+         return view('certificates.create', compact('animals', 'consultations', 'veterinarians'));
+
     }
 
-    public function store(certificateRequest $request) {
+    public function store(CertificateRequest $request) {
         $data = $request->validated();
 
         if($request->hasFile('file')) {
-            $data['file_path'] => $request->file('file')->store('certificates', 'public');
+            $data['file_path'] = $request->file('file')->store('certificates', 'public');
         }
 
-    }
+        Certificate::create($data);
 
-    public function show() {
-
-    }
-
-    public function edit() {
+        return redirect()
+        ->route('certificates.index')
+        ->with('success', 'Atestado criado com sucesso');
 
     }
 
-    public function update() {
+    public function show(Certificate $certificate) {
+
+        $certificate->load(['animal.tutor', 'animal.specie', 'veterinarian']);
+
+        return view('certificates.show', compact('certificate'));
 
     }
 
-    public function destroy() {
+    public function edit(Certificate $certificate) {
+                $animals = Animal::with('tutor')->orderBy('name', 'asc')->get();
+                 $consultations = Consultation::with('animal')->orderBy('date_time', 'desc')->get();
+                  $veterinarians = User::where('role', 'veterinario')->orderBy('name', 'asc')->get();
+
+        return view('certificates.edit', compact('certificate', 'animals', 'consultations', 'veterinarians'));
+
 
     }
+
+    public function update(CertificateRequest $request, Certificate $certificate) {
+
+        $data = $request->validated();
+
+        if($request->hasFile('file')) {
+             if ($certificate->file_path && Storage::disk('public')->exists($certificate->file_path)) {
+                Storage::disk('public')->delete($certificate->file_path);
+        }
+
+         $data['file_path'] = $request->file('file')->store('certificates', 'public');
+
+    }
+
+    $certificate->update($data);
+
+        return redirect()
+            ->route('certificates.index')
+            ->with('success', 'Dados do atestado e anexo atualizado com sucesso!');
+}
+
+    public function destroy(Certificate $certificate) {
+        if($certificate->file_path && Storage::disk('public')->exists($certificate->file_path)) {
+            Storage::disk('public')->delete($certificate->file_path);
+        }
+         $certificate->delete();
+
+        return redirect()
+        ->route('certificates.index')
+        ->with('success', 'Atestado e arquivo de anexo foram removidos com sucesso!');
+
+    }
+
 }

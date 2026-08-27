@@ -6,9 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Certificate;
 use App\Http\Requests\CertificateRequest;
 use App\Models\Animal;
-use App\Models\Tutor;
 use App\Models\User;
-use App\Models\Consultation;
 use Illuminate\Support\Facades\Storage;
 
 class CertificateController extends Controller
@@ -16,15 +14,16 @@ class CertificateController extends Controller
     public function index(Request $request) {
         $search = $request->get('search');
 
-        $certificates = Certificate::with(['animal.tutor', 'animal.specie', 'veterinarian'])
+        $certificates = Certificate::with(['animal.tutor'])
         ->when($search, function ($query) use ($search){
-            $query->wherehas('animal', function ($q) use ($search){
+            $query->whereHas('animal', function ($q) use ($search){
                 $q->where('name', 'like', "%{$search}%")
                 ->orWhereHas('tutor', fn($t) => $t->where('name', 'like', "%{$search}%"));
-            })->orWherehas('veterinarian', function ($q) use ($search){
-                $q->where('name', 'like', "%{$search}%");
-            });
+            })->orWhere('title', 'like', "%{$search}%");
+
         })
+        
+        
         ->orderBy('issue_date', 'desc')
         ->paginate(10)
         ->withQueryString();
@@ -35,18 +34,17 @@ class CertificateController extends Controller
     public function create() {
 
          $animals = Animal::with('tutor')->orderBy('name', 'asc')->get();
-         $consultations = Consultation::with('animal')->orderBy('date_time', 'desc')->get();
-         $veterinarians = User::where('role', 'veterinarian')->orderBy('name', 'asc')->get();
+ 
 
-         return view('certificates.create', compact('animals', 'consultations', 'veterinarians'));
+         return view('certificates.create', compact('animals'));
 
     }
 
     public function store(CertificateRequest $request) {
         $data = $request->validated();
 
-        if($request->hasFile('file')) {
-            $data['file_path'] = $request->file('file')->store('certificates', 'public');
+        if($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')->store('certificates', 'public');
         }
 
         Certificate::create($data);
@@ -59,7 +57,7 @@ class CertificateController extends Controller
 
     public function show(Certificate $certificate) {
 
-        $certificate->load(['animal.tutor', 'animal.specie', 'veterinarian']);
+        $certificate->load(['animal.tutor', 'animal.specie']);
 
         return view('certificates.show', compact('certificate'));
 
@@ -67,10 +65,8 @@ class CertificateController extends Controller
 
     public function edit(Certificate $certificate) {
                 $animals = Animal::with('tutor')->orderBy('name', 'asc')->get();
-                 $consultations = Consultation::with('animal')->orderBy('date_time', 'desc')->get();
-                  $veterinarians = User::where('role', 'veterinario')->orderBy('name', 'asc')->get();
 
-        return view('certificates.edit', compact('certificate', 'animals', 'consultations', 'veterinarians'));
+        return view('certificates.edit', compact('certificate', 'animals', ));
 
 
     }
@@ -79,12 +75,12 @@ class CertificateController extends Controller
 
         $data = $request->validated();
 
-        if($request->hasFile('file')) {
+        if($request->hasFile('file_path')) {
              if ($certificate->file_path && Storage::disk('public')->exists($certificate->file_path)) {
                 Storage::disk('public')->delete($certificate->file_path);
         }
 
-         $data['file_path'] = $request->file('file')->store('certificates', 'public');
+         $data['file_path'] = $request->file('file_path')->store('certificates', 'public');
 
     }
 
@@ -99,6 +95,7 @@ class CertificateController extends Controller
         if($certificate->file_path && Storage::disk('public')->exists($certificate->file_path)) {
             Storage::disk('public')->delete($certificate->file_path);
         }
+        
          $certificate->delete();
 
         return redirect()

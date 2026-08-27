@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center my-4">
-        <h1 class="h3 text-gray-800">Detalhes do Atestado: {{ $certificate->name }}</h1>
+        <h1 class="h3 text-gray-800">Detalhes do Atestado: {{ $certificate->title }}</h1>
         <div>
             <a href="{{ route('certificates.edit', $certificate) }}" class="btn btn-warning">Editar</a>
             <a href="{{ route('certificates.index') }}" class="btn btn-secondary">Voltar</a>
@@ -18,21 +18,10 @@
                 </div>
                 <div class="card-body">
                     <table class="table table-borderless">
-                        <tr><th>Nome do Atestado:</th><td class="fw-bold">{{ $certificate->name }}</td></tr>
+                        <tr><th>Nome do Atestado:</th><td class="fw-bold">{{ $certificate->title }}</td></tr>
                         <tr><th>Data:</th><td>{{ $certificate->issue_date->format('d/m/Y') }}</td></tr>
                         <tr><th>Paciente:</th><td>{{ $certificate->animal->name }}</td></tr>
                         <tr><th>Tutor:</th><td>{{ $certificate->animal->tutor->name }}</td></tr>
-                        <tr><th>Veterinário:</th><td>{{ $certificate->veterinarian ?? 'Não informado' }}</td></tr>
-                        <tr>
-                            <th>Consulta:</th>
-                            <td>
-                                @if($exam->consultation)
-                                    <a href="{{ route('consultations.show', $certificate->consultation) }}">Consulta #{{ $certificate->consultation->id }}</a>
-                                @else
-                                    <span class="text-muted">Avulso</span>
-                                @endif
-                            </td>
-                        </tr>
                     </table>
 
                     <div class="mt-3">

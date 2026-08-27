@@ -21,7 +21,7 @@
             <form action="{{ route('certificates.index') }}" method="GET" class="row g-2 mb-3">
                 <div class="col-md-10">
                     <input type="text" name="search" class="form-control" 
-                           placeholder="Pesquisar por nome do atestado, veterinário ou paciente..." 
+                           placeholder="Pesquisar por nome do paciente, tutor ou titulo..." 
                            value="{{ $search ?? '' }}">
                 </div>
                 <div class="col-md-2 d-grid gap-2 d-md-flex">
@@ -39,7 +39,6 @@
                             <th>Data</th>
                             <th>Atestado</th>
                             <th>Paciente / Tutor</th>
-                            <th>Veterinário</th>
                             <th>Arquivo Anexo</th>
                             <th class="text-end">Ações</th>
                         </tr>
@@ -48,13 +47,13 @@
                         @forelse($certificates as $certificate)
                             <tr>
                                 <td>{{ $certificate->issue_date->format('d/m/Y') }}</td>
-                                <td class="fw-bold">{{ $certificate->name }}</td>
+                                <td class="fw-bold">{{ $certificate->title }}</td>
                                 <td>
-                                    {{ $certificate->animal->name }}
+                                    {{ $certificate->animal->title }}
                                     <br>
                                     <small class="text-muted">Tutor: {{ $certificate>animal->tutor->name }}</small>
                                 </td>
-                                <td>{{ $certificate->veterian ?? 'Não informado' }}</td>
+                                <td>{{ $certificate->title ?? 'Não informado' }}</td>
                                 <td>
                                     <a href="{{ asset('storage/' . $certificate->file_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-file-earmark-arrow-down"></i> Visualizar Anexo

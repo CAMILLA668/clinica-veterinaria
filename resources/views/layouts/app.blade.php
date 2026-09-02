@@ -56,12 +56,20 @@
                     </a>
                 </li>
                 <li class="nav-item">
+<<<<<<< HEAD
                     <a href="{{ route('vaccinations.index') }}" class="nav-link {{ request()->routeIs('vacinas.*') ? 'active' : '' }}">
+=======
+                    <a href="{{ route('vaccinations.index') }}" class="nav-link {{ request()->routeIs('vaccinations.*') ? 'active' : '' }}">
+>>>>>>> dd8715e6b1ad10dfefc1106181548cde9a5c7b7c
                         <i class="bi bi-shield-plus me-2"></i> Vacinações
                     </a>
                 </li>
                 <li class="nav-item">
+<<<<<<< HEAD
                     <a href="{{ route('prescriptions.index') }}" class="nav-link {{ request()->routeIs('receitas.*') ? 'active' : '' }}">
+=======
+                    <a href="{{ route('prescriptions.index') }}" class="nav-link {{ request()->routeIs('prescriptions.*') ? 'active' : '' }}">
+>>>>>>> dd8715e6b1ad10dfefc1106181548cde9a5c7b7c
                         <i class="bi bi-journal-medical me-2"></i> Receitas Médicas
                     </a>
                 </li>

@@ -55,6 +55,7 @@
                         <i class="bi bi-calendar-event me-2"></i> Consultas
                     </a>
                 </li>
+<<<<<<< HEAD
                 <li class="nav-item">
                     <a href="{{ route('vaccinations.index') }}" class="nav-link {{ request()->routeIs('vacinas.*') ? 'active' : '' }}">
                         <i class="bi bi-shield-plus me-2"></i> Vacinações
@@ -65,6 +66,23 @@
                         <i class="bi bi-journal-medical me-2"></i> Receitas Médicas
                     </a>
                 </li>
+=======
+                
+                @if(in_array(auth()->user()->role, ['admin', 'veterinario']))
+                    <li class="nav-item">
+                        <a href="{{ route('vaccinations.index') }}" class="nav-link {{ request()->routeIs('vaccinations.*') ? 'active' : '' }}">
+                            <i class="bi bi-shield-plus me-2"></i> Vacinações
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ route('prescriptions.index') }}" class="nav-link {{ request()->routeIs('prescriptions.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-medical me-2"></i> Receitas Médicas
+                        </a>
+                    </li>
+                @endif
+
+>>>>>>> aafecb33435558ac698cad0da4b53987b9657e63
                 <li class="nav-item">
                     <a href="{{ route('exams.index') }}" class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-medical me-2"></i> Exames

@@ -12,7 +12,11 @@ class PrescriptionRequest extends FormRequest
      */
     public function authorize(): bool
     {
+<<<<<<< HEAD
         return true;
+=======
+        return auth()->check();
+>>>>>>> aafecb33435558ac698cad0da4b53987b9657e63
     }
 
     /**
@@ -23,7 +27,10 @@ class PrescriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+                'animal_id'       => ['required', 'exists:animals,id'],
+                'consultation_id' => ['nullable', 'exists:consutations,id'],
+                'date'            => ['required', 'date'],
+                'observations'    => ['nullable', 'string'],
         ];
     }
 }
